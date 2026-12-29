@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorry for everything I've done</title>
+  <style>
+    :root {
+      --bg1: #fff5f7;
+      --bg2: #ffe3ea;
+      --card: rgba(255, 255, 255, 0.88);
+      --text: #3d2229;
+      --muted: #7c5560;
+      --yes: #e11d48;
+      --yes-hover: #be123c;
+      --no: #f3e8ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(225, 29, 72, 0.14);
+      border-radius: 28px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(190, 18, 60, 0.12);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--yes);
+      background: #ffe4e6;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 110px;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #yesBtn {
+      background: var(--yes);
+      color: #fff;
+      font-size: 18px;
+      padding: 14px 32px;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.28);
+    }
+
+    #yesBtn:hover {
+      background: var(--yes-hover);
+      transform: scale(1.03);
+    }
+
+    #noBtn {
+      background: var(--no);
+      color: var(--text);
+      font-size: 16px;
+      padding: 14px 26px;
+    }
+
+    .tease {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 0.92rem;
+      color: var(--yes);
+      font-weight: 600;
+    }
+
+    .flowers-view {
+      display: none;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .flowers-view.active {
+      display: block;
+    }
+
+    .bouquet {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .petal {
+      position: fixed;
+      top: -24px;
+      font-size: 24px;
+      pointer-events: none;
+      animation: fall linear forwards;
+      z-index: 50;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="promptView">
+      <div class="badge">I have something I want to say</div>
+      <h1>Sorry for everything I've done.</h1>
+      <p>I know I was wrong. Have you forgiven me yet?</p>
+
+      <div class="actions">
+        <button id="yesBtn" type="button">Yes</button>
+        <button id="noBtn" type="button">No</button>
+      </div>
+      <div id="teaseText" class="tease"></div>
+    </div>
+
+    <div id="flowersView" class="flowers-view">
+      <div class="badge">For you</div>
+      <img id="bouquetImg" class="bouquet" alt="Bouquet of flowers" />
+      <h1>Thanks for forgiving me.</h1>
+      <p>Here are the flowers for you. Sorry again for everything I've done.</p>
+      <button id="resetBtn" type="button" style="background:#ffe4e6;color:#be123c;padding:10px 20px;font-size:14px;">
+        Ulitin
+      </button>
+    </div>
+  </main>
+
+  <script>
+    // Palitan ito kung may sarili kang hosted image URL
+    const FLOWER_IMAGE_URL = "";
+
+    const promptView = document.getElementById("promptView");
+    const flowersView = document.getElementById("flowersView");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const teaseText = document.getElementById("teaseText");
+    const resetBtn = document.getElementById("resetBtn");
+    const bouquetImg = document.getElementById("bouquetImg");
+
+    const noMessages = [
+      "Sige na, pindutin mo na ang Yes.",
+      "Lalo lang lumalaki ang Yes oh.",
+      "Hindi pa lalabas ang flowers hanggang Yes.",
+      "Promise babawi ako, Yes na please?",
+      "Isang pindot na lang sa Yes!"
+    ];
+
+    let noClicks = 0;
+    let petalInterval = null;
+
+    function renderFallbackBouquetSvg() {
+      const svg = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#fff1f4"/>
+          <polygon points="220,210 380,210 340,375 260,375" fill="#e6ccb2"/>
+          <circle cx="235" cy="175" r="46" fill="#fb7185"/>
+          <circle cx="300" cy="145" r="54" fill="#f43f5e"/>
+          <circle cx="365" cy="175" r="46" fill="#fda4af"/>
+          <circle cx="268" cy="205" r="42" fill="#fecdd3"/>
+          <circle cx="332" cy="205" r="42" fill="#fb7185"/>
+          <circle cx="300" cy="145" r="14" fill="#fde047"/>
+          <text x="300" y="340" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#5c3a21">I'm Sorry</text>
+        </svg>
+      `);
+      bouquetImg.src = `data:image/svg+xml,${svg}`;
+    }
+
+    bouquetImg.src = FLOWER_IMAGE_URL || "";
+    if (!FLOWER_IMAGE_URL) {
+      renderFallbackBouquetSvg();
+    }
+
+    function spawnPetals() {
+      const icons = ["🌸", "🌹", "🌷", "💐", "✨"];
+      clearInterval(petalInterval);
+      petalInterval = setInterval(() => {
+        const el = document.createElement("div");
+        el.className = "petal";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = (3 + Math.random() * 3) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6000);
+      }, 220);
+    }
+
+    noBtn.addEventListener("click", () => {
+      noClicks += 1;
+      const scale = 1 + noClicks * 0.28;
+      const padV = Math.min(44, 14 + noClicks * 4);
+      const padH = Math.min(96, 32 + noClicks * 10);
+
+      yesBtn.style.transform = `scale(${Math.min(scale, 2.8)})`;
+      yesBtn.style.padding = `${padV}px ${padH}px`;
+
+      teaseText.textContent = noMessages[(noClicks - 1) % noMessages.length];
+
+      if (noClicks >= 7) {
+        noBtn.style.opacity = "0.35";
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      promptView.style.display = "none";
+      flowersView.classList.add("active");
+      spawnPetals();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      noClicks = 0;
+      yesBtn.style.transform = "scale(1)";
+      yesBtn.style.padding = "14px 32px";
+      noBtn.style.opacity = "1";
+      teaseText.textContent = "";
+      flowersView.classList.remove("active");
+      promptView.style.display = "block";
+      clearInterval(petalInterval);
+    });
+  </script>
+</body>
+</html>
